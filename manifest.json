@@ -1,0 +1,16 @@
+{
+  "manifest_version": 2,
+  "name": "Export Files",
+  "version": "1.0.0",
+  "description": "Adds \"Export Files…\" to the File menu and the context menu of the items list, which copies the attached files of the selected items into a folder, named after the items and the attachment titles",
+  "author": "Alexander Menzel",
+  "homepage_url": "https://github.com/Santuzius/zotero-export-files",
+  "applications": {
+    "zotero": {
+      "id": "export-files@santuzius.github.io",
+      "update_url": "https://raw.githubusercontent.com/Santuzius/zotero-export-files/main/updates.json",
+      "strict_min_version": "7.0",
+      "strict_max_version": "10.*"
+    }
+  }
+}

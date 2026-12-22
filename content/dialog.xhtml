@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<?xml-stylesheet href="chrome://global/skin/"?>
+<?xml-stylesheet href="chrome://zotero/skin/zotero.css" type="text/css"?>
+<?xml-stylesheet href="chrome://zotero-platform/content/zotero.css"?>
+
+<window
+	xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+	xmlns:html="http://www.w3.org/1999/xhtml"
+	id="export-files-dialog"
+	class="zotero-dialog"
+	data-l10n-id="export-files-dialog"
+	data-l10n-attrs="title"
+	width="480"
+	onload="ExportFilesDialog.init()"
+>
+	<script>
+		Services.scriptloader.loadSubScript("chrome://zotero/content/include.js", this);
+		Services.scriptloader.loadSubScript("chrome://zotero/content/customElements.js", this);
+		Services.scriptloader.loadSubScript("chrome://export-files/content/dialog.js", this);
+	</script>
+
+	<linkset>
+		<html:link rel="localization" href="export-files.ftl"/>
+	</linkset>
+
+	<dialog
+		buttons="cancel,accept"
+		data-l10n-id="export-files-dialog"
+		data-l10n-attrs="buttonlabelaccept"
+	>
+		<vbox>
+			<checkbox id="include-other-files" data-l10n-id="export-files-include-other-files" native="true"/>
+			<checkbox id="include-software" data-l10n-id="export-files-include-software" native="true"/>
+			<checkbox id="include-annotations" data-l10n-id="export-files-include-annotations" native="true"/>
+			<separator class="thin"/>
+			<label data-l10n-id="export-files-layout" control="layout"/>
+			<radiogroup id="layout">
+				<radio value="folders" data-l10n-id="export-files-layout-folders"/>
+				<radio value="flat" data-l10n-id="export-files-layout-flat"/>
+			</radiogroup>
+			<separator class="thin"/>
+			<checkbox id="split-pdfs" data-l10n-id="export-files-split-pdfs" native="true"/>
+			<hbox align="center" style="margin-inline-start: 24px">
+				<label data-l10n-id="export-files-max-chars" control="max-chars"/>
+				<html:input type="number" id="max-chars" min="1000" step="1000" style="width: 10em"/>
+			</hbox>
+		</vbox>
+	</dialog>
+</window>
