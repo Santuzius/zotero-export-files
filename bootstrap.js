@@ -2,7 +2,7 @@
 //
 // An item with one exported file gives "<item name>.<ext>". An item with several gives a folder "<item name>" holding "<attachment title>.<ext>", or, with the flat layout, files "<item name> - <attachment title>.<ext>". The item name follows Zotero's file renaming format, except for software (its title) and web pages ("<website title> - <title>"), where ":" and "/" become " - ". In attachment titles they become "_". Other characters that file names cannot hold are removed, as Zotero does when it renames files.
 //
-// With "split PDFs" on, a PDF whose text is longer than the set number of characters is split into parts of whole pages, each within that number, so it counts as several files of its item: "Part 1 of 2 (pp. 1-256).pdf" and so on, preceded by the attachment title if the item has several attachments. Zotero's PDF worker measures the text and removes the pages, on a copy, so the stored file and its annotations stay as they are. The plugin reaches the worker through its internal methods `_enqueue` and `_query` (xpcom/pdfWorker/manager.js), as Zotero offers these actions publicly only for the stored file.
+// With "split PDFs" on, a PDF whose text is longer than the set number of characters is split into parts of whole pages, each within that number, so it counts as several files of its item: "Part 1 of 2 (pp. 1-256).pdf" and so on, preceded by the attachment title if the item has several attachments. Zotero's PDF worker measures the text and removes the pages, on a copy, so the stored file and its annotations stay as they are. The plugin reaches the worker through its internal methods `_enqueue` and `_query` (xpcom/pdfWorker/manager.js), as Zotero offers these actions publicly only for the stored file. Zotero 10 prefixes the worker's actions with "pdf.", earlier versions have the same actions without it.
 //
 // The context menu entry goes to the end of the menu because Zotero addresses its own entries of that menu by position (zoteroPane.js, `buildItemContextMenu`).
 
@@ -81,7 +81,8 @@ function withExtension(base, ext) {
 }
 
 function pdfWorkerQuery(action, data, transfer) {
-	return Zotero.PDFWorker._enqueue(() => Zotero.PDFWorker._query(action, data, transfer));
+	const prefix = parseInt(Zotero.version) >= 10 ? "pdf." : "";
+	return Zotero.PDFWorker._enqueue(() => Zotero.PDFWorker._query(prefix + action, data, transfer));
 }
 
 // A copy of the bytes as a fresh ArrayBuffer, since the worker takes over the buffers it is sent.
@@ -91,7 +92,7 @@ function bufferOf(bytes) {
 
 // The page ranges [first, last] (0-based) of the parts of a PDF, each with at most `maxChars` characters of text unless a single page has more, as one range if the whole text fits.
 async function pageRanges(bytes, maxChars) {
-	const { text, totalPages } = await pdfWorkerQuery("pdf.getFulltext", { buf: bufferOf(bytes) });
+	const { text, totalPages } = await pdfWorkerQuery("getFulltext", { buf: bufferOf(bytes) });
 	if (text.length <= maxChars) return [[0, totalPages - 1]];
 
 	// The worker separates the pages of the text with form feeds. If their number does not match, every page gets the average length.
@@ -218,7 +219,7 @@ async function writePart(bytes, part, target) {
 	for (let page = 0; page < part.pageCount; page++) {
 		if (page < part.pages[0] || page > part.pages[1]) pageIndexes.push(page);
 	}
-	const { buf } = await pdfWorkerQuery("pdf.deletePages", { buf: bufferOf(bytes), pageIndexes });
+	const { buf } = await pdfWorkerQuery("deletePages", { buf: bufferOf(bytes), pageIndexes });
 	await IOUtils.write(target, new Uint8Array(buf), { mode: "create" });
 }
 
